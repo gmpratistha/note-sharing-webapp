@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Login - Study Material Hub</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+  <style>
+    .wrapper .title {
+      margin-bottom: 35px;
+    }
+
+    .flash-message {
+      padding: 12px;
+      margin-bottom: 20px;
+      border-radius: 6px;
+      text-align: center;
+      background-color: #ffebee;
+      color: #c62828;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+    <div class="title">Admin Login</div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for message in messages %}
+          <div class="flash-message">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('admin_login') }}">
+      <div class="field">
+        <input type="text" name="username" required>
+        <label>Admin Username</label>
+      </div>
+      <div class="field">
+        <input type="password" name="password" required>
+        <label>Admin Password</label>
+      </div>
+      <div class="field">
+        <input type="submit" value="Login">
+      </div>
+    </form>
+  </div>
+
+</body>
+</html>

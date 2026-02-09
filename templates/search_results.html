@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .modal-content {
+            background: #fff;
+            padding: 0;
+            border-radius: 8px;
+            width: auto;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            top: 10px; right: 15px;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+        
+        footer {
+            position: relative;
+            bottom: 0;
+            width: 100%;
+            background: #333;
+            color: #fff;
+            padding: 2rem 9%;
+            text-align: center;
+            flex-shrink: 0; /* Prevent footer from shrinking */
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="{{ url_for('home') }}" class="logo">Study<span>.</span></a>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('category') }}">Category</a>
+        <a href="{{ url_for('about') }}">About Us</a>
+    </nav>
+</header>
+
+<main>
+    <div class="search-container">
+        <h1>Search Results for "{{ query }}"</h1>
+
+        {% if results %}
+            <ul class="search-results">
+                {% for result in results %}
+                    <li class="result-item">
+                        <div class="preview-link" onclick="handleNoteClick('{{ result }}')">
+                            {{ result }}
+                        </div>
+
+                        {% if 'user_id' in session %}
+                            <button onclick="handleDownload('{{ result }}')" class="download-btn">
+                                <i class="fas fa-download"></i> Download
+                            </button>
+                        {% else %}
+                            <a href="#" onclick="triggerLogin('{{ result }}')" class="login-btn">
+                                <i class="fas fa-lock"></i> Login to Download
+                            </a>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No results found.</p>
+        {% endif %}
+    </div>
+</main>
+
+<!-- Login Modal -->
+<!-- <div id="loginModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <div class="wrapper">
+            <div class="title">Login</div>
+
+            <form id="loginForm" method="POST">
+                <div class="field">
+                    <input type="text" name="email" required>
+                    <label>Email Address</label>
+                </div>
+                <div class="field">
+                    <input type="password" name="password" required>
+                    <label>Password</label>
+                </div>
+                <div class="field">
+                    <input type="submit" value="Login">
+                </div>
+                <div class="signup-link">
+                    Don't have an account? <a href="{{ url_for('register') }}">Register</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div> -->
+
+    <footer>
+        <div class="footer-content">
+            <h3>Study Material Hub</h3>
+            <p>Your gateway to knowledge and success.</p>
+            <ul class="socials">
+                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                <li><a href="#"><i class="fab fa-linkedin"></i></a></li>
+            </ul>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Study Material Hub | Designed with <span>&hearts;</span> for learners</p>
+        </div>
+    </footer>
+
+<script>
+    let requestedNote = null;
+
+    document.getElementById("loginForm").onsubmit = async function (e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+
+        const response = await fetch('/ajax_login', {
+            method: 'POST',
+            body: formData,
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            document.getElementById("loginModal").style.display = "none";
+            if (requestedNote) {
+                window.location.href = `/view_note/${encodeURIComponent(requestedNote)}`;
+            } else {
+                location.reload();  // Reloads page as a logged-in user
+            }
+        } else {
+            alert(result.message || "Login failed. Try again.");
+        }
+    };
+
+    function handleNoteClick(filename) {
+        fetch('/is_logged_in')
+            .then(response => response.json())
+            .then(data => {
+                if (data.logged_in) {
+                    window.location.href = `/view_note/${encodeURIComponent(filename)}`;
+                } else {
+                    alert('You need to login to view notes');
+                    requestedNote = filename;
+                    document.getElementById("loginModal").style.display = "flex";
+                }
+            });
+    }
+
+    function triggerLogin(filename) {
+        alert('You need to login to download notes');
+        requestedNote = filename;
+        document.getElementById("loginModal").style.display = "flex";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.querySelector(".close").onclick = () => {
+            document.getElementById("loginModal").style.display = "none";
+        };
+
+        document.getElementById("loginForm").onsubmit = async function (e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+
+            const response = await fetch('/ajax_login', {
+                method: 'POST',
+                body: formData,
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                document.getElementById("loginModal").style.display = "none";
+                if (requestedNote) {
+                    window.location.href = `/view_note/${encodeURIComponent(requestedNote)}`;
+                } else {
+                    location.reload();
+                }
+            } else {
+                alert(result.message || "Login failed. Try again.");
+            }
+        };
+    });
+
+    function handleDownload(filename) {
+        fetch(`/download/${filename}`)
+            .then(response => {
+                if (response.status === 401) {
+                    alert('Please login to download files');
+                    requestedNote = filename;
+                    document.getElementById("loginModal").style.display = "flex";
+                    return;
+                }
+                if (!response.ok) throw new Error('Download failed');
+                return response.blob();
+            })
+            .then(blob => {
+                if (blob) {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    a.remove();
+                }
+            })
+            .catch(error => {
+                console.error('Download error:', error);
+                alert('Error downloading file. Please try again.');
+            });
+    }
+</script>
+
+</body>
+</html>

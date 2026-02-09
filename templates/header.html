@@ -1,0 +1,26 @@
+<header>
+    <a href="{{ url_for('home') }}" class="logo">Study<span>.</span></a>
+    <nav class="navbar">
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('category') }}">Category</a>
+        <a href="{{ url_for('about') }}">About Us</a>
+    </nav>
+
+    <div class="profile-section">
+        {% if 'user_id' in session %}
+            <div class="dropdown">
+                <button class="profile-btn" onclick="window.location.href='{{ url_for('profile') }}';">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+                <div class="dropdown-content" id="profileDropdown">
+                    <p class="user-na">{{ session['username'] }}</p>
+                    <a href="{{ url_for('profile') }}" class="btn">Profile</a>
+                    <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+                </div>
+            </div>
+        {% elif request.endpoint != 'login' and request.endpoint != 'register' %}
+            <a href="{{ url_for('login') }}" class="btn">Login</a>
+            <a href="{{ url_for('register') }}" class="btn">Register</a>
+        {% endif %}
+    </div>
+</header>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Details - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_home.css') }}">
+    <style>
+        /* Include the same base styles as admin_home.html */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 20px;
+        }
+
+        .user-info {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .user-info h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .user-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .detail-item h3 {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .detail-item p {
+            color: #333;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .notes-section {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        .notes-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .star {
+            color: #ffc107;
+        }
+
+        .back-button {
+            display: inline-block;
+            padding: 8px 16px;
+            background: #6c757d;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+
+        .back-button:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{{ url_for('admin_home') }}" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+
+        <div class="user-info">
+            <h2>User Information</h2>
+            <div class="user-details">
+                <div class="detail-item">
+                    <h3>Name</h3>
+                    <p>{{ user.name }}</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Username</h3>
+                    <p>{{ user.username }}</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Email</h3>
+                    <p>{{ user.email }}</p>
+                </div>
+                <div class="detail-item">
+                    <h3>Total Notes</h3>
+                    <p>{{ notes|length }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="notes-section">
+            <h2>User's Notes</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>File Name</th>
+                        <th>Tags</th>
+                        <th>Average Rating</th>
+                        <th>Total Ratings</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for note in notes %}
+                    <tr>
+                        <td>{{ note.file_path }}</td>
+                        <td>{{ note.tags or 'No tags' }}</td>
+                        <td>
+                            <div class="rating">
+                                <i class="fas fa-star star"></i>
+                                {{ "%.1f"|format(note.avg_rating or 0) }}
+                            </div>
+                        </td>
+                        <td>{{ note.total_ratings or 0 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

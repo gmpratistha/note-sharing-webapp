@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ category.title() }} Notes</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1400px !important; /* Allow bigger space */
+            width: 90%; /* Adjust for responsiveness */
+            margin: 80px auto 0;
+            padding: 40px; /* More space inside */
+        }
+
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-transform: capitalize;
+        }
+
+        .notes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); /* Wider columns */
+            gap: 30px; /* Increase spacing between notes */
+        }
+
+        .note-card {
+            background: white;
+            border-radius: 8px;
+            padding: 30px; /* Increase padding */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+            font-size: 1.2rem; /* Make text bigger */
+        }
+
+
+        .note-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .note-title {
+            display: block;
+            font-size: 1.8rem; /* Make title bigger */
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-decoration: none;
+        }
+
+        .note-title i {
+            margin-right: 8px;
+            color: #666;
+        }
+
+        .note-author {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .tag {
+            background: #f0f0f0;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.9em;
+            color: #666;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .tag:hover {
+            background: #afbdf3;
+            transform: translateY(-1px);
+        }
+
+        .tag.active {
+            background: #afbdf3;
+            color: white;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            padding: 10px 20px;
+            background: #afbdf3;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+
+        .back-btn i {
+            margin-right: 8px;
+        }
+
+        .back-btn:hover {
+            background: #a5b5f4;
+        }
+
+        .no-notes {
+            text-align: center;
+            padding: 40px;
+            background: white;
+            border-radius: 8px;
+            color: #666;
+            margin-top: 20px;
+        }
+
+        .no-notes i {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #999;
+        }
+
+        .no-notes p {
+            margin: 0;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{{ url_for('home') }}" class="logo">Study<span>.</span></a>
+        <nav class="navbar">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('category') }}" class="active">Category</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <div class="profile-section">
+            {% if 'user_id' in session %}
+                <div class="dropdown">
+                    <button class="profile-btn" onclick="window.location.href='{{ url_for('profile') }}'">
+                        <i class="fas fa-user-circle"></i>
+                    </button>
+                    <div class="dropdown-content" id="profileDropdown">
+                        <p class="user-na">{{ session['username'] }}</p>
+                        <a href="{{ url_for('profile') }}" class="btn">Profile</a>
+                        <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn">Login</a>
+                <a href="{{ url_for('register') }}" class="btn">Register</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- <a href="{{ url_for('category') }}" class="back-btn">
+            <i class="fas fa-arrow-left"></i> Back to Categories
+        </a> -->
+        
+        <h1>{{ category.title() }} Notes</h1>
+        
+        {% if notes %}
+            <div class="notes-grid">
+                {% for note in notes %}
+                    <div class="note-card">
+                        <a href="{{ url_for('view_note', filename=note['file_path']) }}" class="note-title">
+                            <i class="fas fa-file-alt"></i> {{ note['file_path'] }}
+                        </a>
+                        <div class="note-author">
+                            Uploaded by: {{ note['username'] }}
+                        </div>
+                        {% if note['tags'] %}
+                            <div class="tags">
+                                {% for tag in note['tags'].split(',') %}
+                                    {% set clean_tag = tag.strip() %}
+                                    <a href="{{ url_for('notes_by_tag', tag=clean_tag.lstrip('#')) }}" 
+                                       class="tag {% if clean_tag == '#' + category %}active{% endif %}">
+                                        {{ clean_tag }}
+                                    </a>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-notes">
+                <i class="fas fa-search"></i>
+                <p>No notes found in the {{ category.title() }} category</p>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

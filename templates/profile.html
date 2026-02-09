@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+</head>
+<body>
+    <!-- Header Section -->
+    <header>
+        <a href="{{ url_for('home') }}" class="logo">Study<span>.</span></a>
+        <nav class="navbar">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('category') }}">Category</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <div class="profile-dropdown">
+            {% if 'user_id' in session %}
+                <button class="profile-btn">
+                    <i class="fas fa-user-circle"></i>
+                </button>
+                <div class="dropdown-content">
+                    <p class="user-na">{{ session['username'] }}</p>
+                    <a href="{{ url_for('profile') }}" class="btn">Profile</a>
+                    <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+                </div>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn">Login</a>
+                <a href="{{ url_for('register') }}" class="btn">Register</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Profile Section -->
+    <div class="profile-container">
+        <div class="profile-card">
+            <div class="profile-pic-container">
+                <!-- Display profile picture with fallback to default -->
+                {% if user.profile_picture and user.profile_picture != 'default.jpg' %}
+                    <img class="profile-pic" 
+                         src="{{ url_for('static', filename='images/' + user.profile_picture) }}" 
+                         alt="Profile Picture"
+                         onerror="this.src='{{ url_for('static', filename='uploads/default.jpg') }}'">
+                {% else %}
+                    <img class="profile-pic" 
+                         src="{{ url_for('static', filename='uploads/default.jpg') }}" 
+                         alt="Default Profile Picture">
+                {% endif %}
+        
+                <!-- Profile picture upload form -->
+                <form id="uploadForm" action="{{ url_for('upload_profile_picture') }}" method="POST" enctype="multipart/form-data">
+                    <label for="profile-pic-upload" class="edit-icon">
+                        <i class="fas fa-camera"></i>
+                    </label>
+                    <input type="file" 
+                           id="profile-pic-upload" 
+                           name="profile_pic" 
+                           accept="image/jpeg,image/png"
+                           class="hidden">
+                </form>
+            </div>
+            
+            <h2 class="username">{{ user.username }}</h2>
+            <p class="email">{{ user.email }}</p>
+        </div>
+
+        <!-- Upload Notes Section -->
+        <div class="upload-section">
+            {% if 'user_id' in session %}
+                <a href="{{ url_for('upload_note') }}" class="upload-btn">Upload Notes</a>
+            {% else %}
+                <a href="javascript:void(0);" class="upload-btn" onclick="checkLoginBeforeNotes()">Upload Notes</a>
+            {% endif %}
+        </div>
+  
+
+
+        <!-- User Notes Section -->
+        <h2 class="notes-heading">Your Uploaded Notes</h2>
+        <div class="notes-container">
+            {% if notes %}
+                {% for note in notes %}
+                    <div class="note-card">
+                        <div class="note-info">
+                            <a href="{{ url_for('view_note', filename=note.file_path) }}" class="note-link">
+                                <i class="fas fa-file-alt"></i> {{ note.file_path }}
+                            </a>
+                            <div class="tags">
+                                Tags:
+                                {% if note.tags %}
+                                    {% for tag in note.tags.split(',') %}
+                                        {% set clean_tag = tag.strip().lstrip('#') %}
+                                        <a href="{{ url_for('notes_by_tag', tag=clean_tag) }}" class="tag">#{{ clean_tag }}</a>
+                                    {% endfor %}
+                                {% else %}
+                                    <span class="no-tags">No tags</span>
+                                {% endif %}
+                            </div>
+                            <div class="note-actions">
+                                <div class="note-rating">
+                                    <i class="fas fa-star"></i>
+                                    <span class="rating-value">{{ note.avg_rating|default(0, true)|round(1) }}</span>
+                                    <span class="rating-count">({{ note.total_ratings|default(0) }})</span>
+                                </div>
+                                <form action="{{ url_for('delete_note', note_id=note.id) }}" method="POST" class="delete-form">
+                                    <button type="button" class="delete-btn" data-note-title="{{ note.file_path }}">Delete</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No notes uploaded yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Login Modal -->
+        <div id="loginModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; justify-content:center; align-items:center;">
+            <div class="login-modal-content" style="background:white; border-radius:15px; width:400px; padding:2rem; position:relative;">
+                <span onclick="closeLoginModal()" style="position:absolute; top:10px; right:15px; cursor:pointer;">&times;</span>
+                <div class="login-title" style="font-size:24px; margin-bottom:20px; text-align:center;">Login</div>
+                <form class="login-form" id="loginForm">
+                    <div class="login-field">
+                        <input type="text" id="loginEmail" required>
+                        <label>Email Address</label>
+                    </div>
+                    <div class="login-field">
+                        <input type="password" id="loginPassword" required>
+                        <label>Password</label>
+                    </div>
+                    <button type="submit" class="login-submit">Login</button>
+                    <div class="login-signup-link">
+                        Don't have an account? <a href="{{ url_for('register') }}">Register</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+
+    <script>
+    function checkLoginBeforeNotes() {
+        fetch('/is_logged_in')
+            .then(response => response.json())
+            .then(data => {
+                if (data.logged_in) {
+                    window.location.href = '/profile'; // or the actual notes page
+                } else {
+                    showLoginModal("You need to login first to view the notes.");
+                }
+            })
+            .catch(error => {
+                console.error('Error checking login:', error);
+            });
+    }
+
+    function showLoginModal(message = "") {
+        const modal = document.getElementById("loginModal");
+        modal.style.display = "flex";
+
+        let messageEl = document.querySelector(".login-message");
+        if (!messageEl) {
+            messageEl = document.createElement("div");
+            messageEl.className = "login-message";
+            messageEl.style.color = "#e74c3c";
+            messageEl.style.marginBottom = "10px";
+            messageEl.style.textAlign = "center";
+
+            const form = document.querySelector(".login-form");
+            form.insertBefore(messageEl, form.firstChild);
+        }
+
+        messageEl.textContent = message;
+    }
+
+    function closeLoginModal() {
+        document.getElementById("loginModal").style.display = "none";
+    }
+    </script>
+
+    <script>
+    // Handle login form submission
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        fetch("/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+        })
+        .then(response => {
+            if (response.redirected) {
+                window.location.href = response.url;
+            } else {
+                return response.text().then(text => {
+                    if (text.includes("Invalid email or password")) {
+                        alert("Invalid email or password");
+                    } else {
+                        window.location.reload(); // Login successful
+                    }
+                });
+            }
+        })
+        .catch(error => {
+            console.error("Login error:", error);
+            alert("Login failed. Please try again.");
+        });
+    });
+</script>
+
+        
+    <script>
+        // Profile picture upload handling
+        document.getElementById('profile-pic-upload').addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                const formData = new FormData(document.getElementById('uploadForm'));
+                
+                fetch('{{ url_for("upload_profile_picture") }}', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => {
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        throw new Error('Upload failed');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to upload profile picture. Please try again.');
+                });
+            }
+        });
+
+        // Note deletion handling
+        document.querySelectorAll(".delete-btn").forEach(button => {
+            button.addEventListener("click", function() {
+                const noteTitle = this.getAttribute("data-note-title");
+                if (confirm(`Are you sure you want to delete "${noteTitle}"?`)) {
+                    this.closest("form").submit();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

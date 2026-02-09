@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Study Material Hub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_home.css') }}">
+    <style>
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 80%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 10px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Settings styles */
+        .settings-buttons {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .settings-btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.3s;
+        }
+
+        .settings-btn:hover {
+            background: #0056b3;
+        }
+
+        .settings-section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .settings-section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        #logoutModal {
+            display: none;
+            position: fixed;
+            z-index: 2000; /* High so it sits above everything */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Dark overlay */
+            justify-content: center;
+            align-items: center;
+        }
+
+        #logoutModal .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            width: 80%;
+            max-width: 400px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        #noteContent {
+            flex: 1;
+            overflow: auto;
+            height: calc(100% - 50px); /* Leaves space for title and close */
+            }
+
+            #noteContent iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            }
+
+
+        #reports {
+            padding: 20px;
+        }
+
+        .report-count,
+        .message-count {
+            background: #ff4444;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-left: 5px;
+            display: inline-block;
+        }
+
+        /* Reviews section styles */
+        .review-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .stars {
+            color: #f6e05e;
+        }
+
+        .review-content {
+            color: #4a5568;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .review-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        .review-meta p {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #noteModal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+
+            /* 💡 Center modal using Flexbox */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+
+        /* Larger Modal for Viewing Notes */
+        #noteModal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        }
+
+        #noteModal .modal-content {
+        background: white;
+        width: 90%;
+        max-width: 900px;
+        height: 80%;
+        max-height: 90%;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        border-radius: 10px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        position: relative;
+        }
+
+        #noteContent {
+        flex: 1;
+        overflow: hidden;
+        height: 100%;
+        }
+
+        #noteIframe {
+        width: 100%;
+        height: 100%;
+        border: none;
+        }
+
+
+
+        #noteModal #noteContent {
+            flex: 1; /* Takes up all available height */
+            overflow: auto;
+            height: calc(100% - 50px); /* Leave space for title and close button */
+        }
+
+        #noteModal #noteContent iframe {
+            width: 100%;
+            height: 100%; /* Full height inside modal */
+            border: none;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>Admin Panel</h2>
+        </div>
+        <div class="sidebar-menu">
+            <a href="#" class="menu-item active" data-section="dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                Dashboard
+            </a>
+            <a href="#" class="menu-item" data-section="users">
+                <i class="fas fa-users"></i>
+                Users
+            </a>
+            <a href="#" class="menu-item" data-section="notes">
+                <i class="fas fa-file-alt"></i>
+                Notes
+            </a>
+            <a href="{{ url_for('admin_reports') }}" class="menu-item">
+                <i class="fas fa-flag"></i>
+                Reports
+                {% if pending_reports_count > 0 %}
+                <span class="report-count">{{ pending_reports_count }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('admin_messages') }}" class="menu-item">
+                <i class="fas fa-envelope"></i>
+                Messages
+                {% if pending_messages_count|default(0) > 0 %}
+                <span class="message-count">{{ pending_messages_count }}</span>
+                {% endif %}
+            </a>
+            <a href="#" class="menu-item" data-section="settings">
+                <i class="fas fa-cog"></i>
+                Settings
+            </a>
+            <a href="#" onclick="showLogoutModal()" class="menu-item">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>                                  
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="content-section active">
+            <h2>Dashboard Overview</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <i class="fas fa-users icon"></i>
+                    <h3>Total Users</h3>
+                    <div class="number">{{ users|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-file-alt icon"></i>
+                    <h3>Total Notes</h3>
+                    <div class="number">{{ notes|length }}</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-download icon"></i>
+                    <h3>Total Downloads</h3>
+                    <div class="number">{{ downloads_count }}</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-star icon"></i>
+                    <h3>Average Rating</h3>
+                    <div class="number">{{ avg_rating|round(1) }}</div>
+                </div>
+                
+            </div>
+        </div>
+
+        <!-- Users Section -->
+        <div id="users" class="content-section">
+            <h2>Users Management</h2>
+            <input type="text" id="userSearch" class="search-input" placeholder="Search users...">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.name }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            <a href="{{ url_for('admin_user_details', user_id=user.id) }}" style="color: #007bff; text-decoration: none;">
+                                {{ user.username }}
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Notes Section -->
+        <div id="notes" class="content-section">
+            <h2>Notes Management</h2>
+            <input type="text" id="noteSearch" class="search-input" placeholder="Search notes...">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>File Name</th>
+                        <th>Tags</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for note in notes %}
+                    <tr>
+                        <td>{{ note.id }}</td>
+                        <td>{{ note.username }}</td>
+                        <td>
+                            <a href="#" onclick="viewNote('{{ note.file_path }}')" class="note-title">
+                                {{ note.file_path }}
+                            </a>
+                        </td>
+                        <td>{{ note.tags }}</td>
+                        <td>
+                            <button class="btn btn-danger" onclick="confirmDeleteNote({{ note.id }}, '{{ note.file_path }}')">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Modal for viewing note content -->
+            <div id="noteModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2 id="modalTitle"></h2>
+                <div id="noteContent">
+                <iframe id="noteIframe" src=""></iframe>
+                </div>
+            </div>
+            </div>
+
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings" class="content-section">
+            <h2>Admin Settings</h2>
+            <div class="settings-container">
+                <div class="settings-buttons">
+                    <button class="settings-btn" onclick="showSection('admins-section')">
+                        <i class="fas fa-users-cog"></i>
+                        Admins
+                    </button>
+                    <button class="settings-btn" onclick="showSection('add-admin-section')">
+                        <i class="fas fa-user-plus"></i>
+                        Add Admin
+                    </button>
+                </div>
+
+                <!-- Admins Section -->
+                <div id="admins-section" class="settings-section">
+                    <h3>Current Administrators</h3>
+                    <div class="admin-list">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for admin in admin_users %}
+                                <tr>
+                                    <td>{{ admin.username }}</td>
+                                    <td class="action-buttons">
+                                        <button class="btn btn-primary" onclick="showChangePassword('{{ admin.username }}')">
+                                            <i class="fas fa-key"></i> Change Password
+                                        </button>
+                                        <button class="btn btn-danger" onclick="confirmDeleteAdmin('{{ admin.username }}')">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Change Password Modal -->
+                    <div id="changePasswordModal" class="modal">
+                        <div class="modal-content">
+                            <span class="close" onclick="closeModal('changePasswordModal')">&times;</span>
+                            <h3>Change Administrator Password</h3>
+                            <form id="changePasswordForm" onsubmit="return changePassword(event)">
+                                <input type="hidden" id="adminUsername" name="username">
+                                <div class="form-group">
+                                    <label for="currentPassword">Current Password</label>
+                                    <input type="password" id="currentPassword" name="currentPassword" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="newPassword">New Password</label>
+                                    <input type="password" id="newPassword" name="newPassword" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirmNewPassword">Confirm New Password</label>
+                                    <input type="password" id="confirmNewPassword" name="confirmNewPassword" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Change Password</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Admin Section -->
+                <div id="add-admin-section" class="settings-section">
+                    <h3>Add New Administrator</h3>
+                    <form id="addAdminForm" onsubmit="return addNewAdmin(event)">
+                        <div class="form-group">
+                            <label for="newAdminUsername">Username</label>
+                            <input type="text" id="newAdminUsername" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newAdminPassword">Password</label>
+                            <input type="password" id="newAdminPassword" name="password" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="confirmAdminPassword">Confirm Password</label>
+                            <input type="password" id="confirmAdminPassword" name="confirmPassword" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Add Administrator</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="logoutModal" class="modal" style="display: none;">
+        <div class="modal-content" style="text-align: center;">
+            <p>Are you sure you want to logout?</p>
+            <div style="margin-top: 20px;">
+                <button onclick="doLogout()" class="btn btn-danger">Logout</button>
+                <button onclick="cancelLogout()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>   
+
+    <script>
+        // Store the notification counts
+        const pendingReportsCount = {{ pending_reports_count|default(0) }};
+        const pendingMessagesCount = {{ pending_messages_count|default(0) }};
+        
+        // Navigation functionality
+        document.querySelectorAll('.menu-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                if (this.getAttribute('href') === '#') {
+                    e.preventDefault();
+
+                    // Hide modal if open
+                    document.getElementById('noteModal').style.display = 'none';
+                    document.getElementById('noteIframe').src = '';
+
+                    // Update active menu
+                    document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+
+                    const sectionId = this.getAttribute('data-section');
+                    document.querySelectorAll('.content-section').forEach(section => {
+                        section.classList.remove('active');
+                    });
+                    document.getElementById(sectionId).classList.add('active');
+                }
+            });
+        });
+
+
+        // Search functionality for users
+        document.getElementById('userSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#users .data-table tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        // Search functionality for notes
+        document.getElementById('noteSearch').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#notes .data-table tbody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        });
+
+        // Settings section functionality
+        function showSection(sectionId) {
+            document.querySelectorAll('.settings-section').forEach(section => {
+                section.style.display = 'none';
+            });
+            document.getElementById(sectionId).style.display = 'block';
+        }
+
+        function showChangePassword(username) {
+            const modal = document.getElementById('changePasswordModal');
+            document.getElementById('adminUsername').value = username;
+            modal.style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Delete confirmation functions
+        function confirmDeleteUser(userId, username) {
+            if (confirm(`Are you sure you want to delete user "${username}"?`)) {
+                fetch(`/admin/delete/user/${userId}`, {
+                    method: 'POST'
+                }).then(() => window.location.reload());
+            }
+        }
+
+        function confirmDeleteNote(noteId, noteName) {
+            if (confirm(`Are you sure you want to delete note "${noteName}"?`)) {
+                fetch(`/admin/delete/note/${noteId}`, {
+                    method: 'POST'
+                }).then(() => window.location.reload());
+            }
+        }
+
+        function confirmDeleteAdmin(username) {
+            if (confirm(`Are you sure you want to delete administrator "${username}"?\nThis action cannot be undone.`)) {
+                fetch(`/admin/delete_admin/${username}`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.reload();
+                    } else {
+                        alert(data.message || 'Failed to delete administrator');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while deleting the administrator');
+                });
+            }
+        }
+
+        function deleteReview(reviewId) {
+            if (confirm('Are you sure you want to delete this review? This action cannot be undone.')) {
+                fetch(`/admin/delete_review/${reviewId}`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.reload();
+                    } else {
+                        alert(data.message || 'Failed to delete review');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while deleting the review');
+                });
+            }
+        }
+
+        // Form submission handlers
+        function changePassword(event) {
+            event.preventDefault();
+            const form = event.target;
+            const username = form.username.value;
+            const currentPassword = form.currentPassword.value;
+            const newPassword = form.newPassword.value;
+            const confirmNewPassword = form.confirmNewPassword.value;
+
+            if (newPassword !== confirmNewPassword) {
+                alert('New passwords do not match!');
+                return false;
+            }
+
+            fetch('/admin/change_password', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: username,
+                    current_password: currentPassword,
+                    new_password: newPassword
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Password changed successfully!');
+                    closeModal('changePasswordModal');
+                    form.reset();
+                } else {
+                    alert(data.message || 'Failed to change password');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while changing the password');
+            });
+
+            return false;
+        }
+
+        function addNewAdmin(event) {
+            event.preventDefault();
+            const form = event.target;
+            const username = form.username.value;
+            const password = form.password.value;
+            const confirmPassword = form.confirmPassword.value;
+
+            if (password !== confirmPassword) {
+                alert('Passwords do not match!');
+                return false;
+            }
+
+            fetch('/admin/add_admin', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Administrator added successfully!');
+                    form.reset();
+                    window.location.reload();
+                } else {
+                    alert(data.message || 'Failed to add administrator');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while adding the administrator');
+            });
+
+            return false;
+        }
+
+        // Note viewing functionality
+        function viewNote(filename) {
+            const modal = document.getElementById('noteModal');
+            const iframe = document.getElementById('noteIframe');
+            const modalTitle = document.getElementById('modalTitle');
+
+            iframe.src = `/static/uploads/${filename}`;
+            modalTitle.textContent = filename;
+            modal.style.display = 'flex';
+        }
+
+
+        // Modal close handlers
+        document.querySelectorAll('.close').forEach(closeBtn => {
+            closeBtn.onclick = function() {
+                this.closest('.modal').style.display = "none";
+            }
+        });
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = "none";
+            }
+        }
+
+        function confirmLogout() {
+        if (confirm("Are you sure you want to logout?")) {
+            window.location.href = "{{ url_for('admin_logout') }}";
+        } else {
+            // Simulate clicking the Dashboard menu item to activate it
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector('[data-section="dashboard"]').classList.add('active');
+
+            // Show the Dashboard content and hide all other sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById('dashboard').classList.add('active');
+        }
+    }
+
+    function showLogoutModal() {
+        document.getElementById('logoutModal').style.display = 'block';
+    }
+
+    function doLogout() {
+        window.location.href = "{{ url_for('admin_logout') }}";
+    }
+
+    function cancelLogout() {
+        document.getElementById('logoutModal').style.display = 'none';
+
+        // Optional: Switch back to Dashboard (if needed for your UI logic)
+        document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+        document.querySelector('[data-section="dashboard"]').classList.add('active');
+
+        document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+        document.getElementById('dashboard').classList.add('active');
+    }
+
+
+    </script>
+</body>
+</html>

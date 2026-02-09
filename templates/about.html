@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Material Hub</title>
+
+    <!-- font awesome cdn link-->
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    
+    <!-- custom css file link-->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+ 
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/category-style.css') }}">
+
+    <style>
+        footer {
+        position: absolute;
+        bottom: 0;
+        width: 100%;
+        background: #333;
+        color: #fff;
+        padding: 2rem 9%;
+        text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{{ url_for('home') }}" class="logo">Study<span>.</span></a>
+        <nav class="navbar">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('category') }}">Category</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <div class="profile-section">
+            {% if 'user_id' in session %}
+                <div class="dropdown">
+                    <button class="profile-btn" onclick="window.location.href='{{ url_for('profile') }}'">
+                        <i class="fas fa-user-circle"></i>
+                    </button>
+                    <div class="dropdown-content" id="profileDropdown">
+                        <p class="user-na">{{ session['username'] }}</p>
+                        <a href="{{ url_for('profile') }}" class="btn">Profile</a>
+                        <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn">Login</a>
+                <a href="{{ url_for('register') }}" class="btn">Register</a>
+            {% endif %}
+        </div>
+    </header>
+
+
+    <!-- About Us Section -->
+    
+    <section class="aboutus" id="about">
+        <div class="container">
+            <h2>About Us</h2>
+            <div class="image">
+                <img src="/static/images/photo5.jpg" alt="">
+            </div>
+            <p>
+                Welcome to <strong>Study Material Hub</strong>, your one-stop platform for educational resources. 
+                Our mission is to provide high-quality study materials for students and educators worldwide.
+            </p>
+            <p>
+                We aim to create a collaborative community where knowledge is shared freely and effectively. 
+                Join us and excel in your academic journey!
+            </p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <h3>Study Material Hub</h3>
+            <p>Your gateway to knowledge and success.</p>
+            <ul class="socials">
+                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                <li><a href="#"><i class="fab fa-linkedin"></i></a></li>
+            </ul>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Study Material Hub | Designed with <span>&hearts;</span> for learners</p>
+        </div>
+    </footer>
+</body>

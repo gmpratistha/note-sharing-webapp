@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Material Hub</title>
+
+    <!-- font awesome cdn link-->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    
+    <!-- custom css file link-->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/category-style.css') }}">
+    <style>
+        #loginModal .modal-content {
+            /* overall width */
+            max-width: 500px;   /* was 400–600 px — shrink it */
+            width: 50%;         /* keeps it fluid on phones   */
+
+            /* a bit less whitespace */
+            padding: 1rem 1.25rem;   /* was 2 rem */
+
+            /* optional — soft-round the corners more tightly */
+            border-radius: 8px;
+        }
+
+        .notes-section {
+            padding: 4rem 2rem;
+            background: #f8f9fa;
+        }
+
+        .notes-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .notes-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .note-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: calc(33.333% - 20px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #e1e4e8;
+        }
+
+        .note-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 10px rgba(0,0,0,0.15);
+        }
+
+        .note-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .view-btn {
+            background: #007bff;
+            color: white;
+        }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .tags {
+            margin-top: 10px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e1e4e8;
+            color: #333;
+            padding: 5px 10px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .tag:hover {
+            background: #afbdf3;
+            color: #212529;
+        }
+
+        .note-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .view-btn {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .no-notes {
+            text-align: center;
+            padding: 3rem;
+            background: white;
+            border-radius: 10px;
+            color: #666;
+        }
+
+        .no-notes i {
+            font-size: 3rem;
+            color: #999;
+            margin-bottom: 1rem;
+        }
+
+        .notes-section {
+            padding: 4rem 2rem;
+            background: #f8f9fa;
+        }
+
+        .notes-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .note-title{
+            font-size: 1.6rem;
+        }
+
+        .notes-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .note-card {
+            flex: 0 1 calc(33.333% - 2rem);
+            min-width: 300px;
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #e1e4e8;
+        }
+
+        .note-actions .action-btni{
+            background-color: #afbdf3;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .modal h2 {
+            color: #333;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .section-title{
+            font-size: 3rem;
+        }
+
+        .btn-cancel {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .btn-confirm {
+            background: #dc3545;
+            color: white;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .leave-message-section {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(145deg, #f3f3f3, #ffffff);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            margin-top: 40px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .leave-message-section h2 {
+            color: #2c3e50;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .leave-message-section p {
+            color: #7f8c8d;
+            font-size: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .leave-message-section form {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .leave-message-section input,
+        .leave-message-section textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .leave-message-section input:focus,
+        .leave-message-section textarea:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .leave-message-section textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .leave-message-section button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: background 0.3s ease, transform 0.1s ease;
+            margin-top: 10px;
+        }
+
+        .leave-message-section button:hover {
+            background: #2980b9;
+        }
+
+        .leave-message-section button:active {
+            transform: scale(0.98);
+        }
+
+        /* Login Modal Styles */
+        /* #loginModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 600;
+            text-align: center;
+            line-height: 80px;
+            color: #fff;
+            user-select: none;
+            border-radius: 15px 15px 0 0;
+            background: linear-gradient(-135deg, #c850c0, #4158d0);
+        }
+
+        .login-form {
+            padding: 20px 30px 40px 30px;
+        }
+
+        .login-field {
+            height: 50px;
+            width: 100%;
+            margin-top: 20px;
+            position: relative;
+        }
+
+        .login-field input {
+            height: 100%;
+            width: 100%;
+            outline: none;
+            font-size: 17px;
+            padding-left: 20px;
+            border: 1px solid lightgrey;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .login-field input:focus,
+        .login-field input:valid {
+            border-color: #4158d0;
+        }
+
+        .login-field label {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            color: #999999;
+            font-weight: 400;
+            font-size: 17px;
+            pointer-events: none;
+            transform: translateY(-50%);
+            transition: all 0.3s ease;
+        }
+
+        .login-field input:focus ~ label,
+        .login-field input:valid ~ label {
+            top: 0%;
+            font-size: 16px;
+            color: #4158d0;
+            background: #fff;
+            transform: translateY(-50%);
+            padding: 0 5px;
+        }
+
+        .login-submit {
+            color: #fff;
+            border: none;
+            height: 50px;
+            width: 100%;
+            margin-top: 30px;
+            font-size: 20px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 25px;
+            background: linear-gradient(-135deg, #c850c0, #4158d0);
+            transition: all 0.3s ease;
+        }
+
+        .login-submit:active {
+            transform: scale(0.95);
+        }
+
+        .login-signup-link {
+            color: #262626;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .login-signup-link a {
+            color: #4158d0;
+            text-decoration: none;
+        }
+
+        .login-signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        .login-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        } */
+
+        @media (max-width: 768px) {
+            .notes-section {
+                padding: 2rem 1rem;
+            }
+            
+            .notes-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .leave-message-section {
+                padding: 30px;
+            }
+
+            .leave-message-section h2 {
+                font-size: 1.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <a href="{{ url_for('home') }}" class="logo">Study<span>.</span></a>
+        <nav class="navbar">
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('category') }}">Category</a>
+            <a href="{{ url_for('about') }}">About Us</a>
+        </nav>
+
+        <div class="profile-section">
+            {% if 'user_id' in session %}
+                <div class="dropdown">
+                    <button class="profile-btn" onclick="window.location.href='{{ url_for('profile') }}';">
+                        <i class="fas fa-user-circle"></i>
+                    </button>
+                    <div class="dropdown-content" id="profileDropdown">
+                        <p class="user-na">{{ session['username'] }}</p>
+                        <a href="{{ url_for('profile') }}" class="btn">Profile</a>
+                        <a href="{{ url_for('logout') }}" class="btn">Logout</a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn">Login</a>
+                <a href="{{ url_for('register') }}" class="btn">Register</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <section class="home" id="home">
+        <!-- Image Container -->
+        <div class="image-container">
+            <img src="{{ url_for('static', filename='images/try.png') }}" alt="Background Image">
+        </div>
+
+        <!-- Search Bar Below Image -->
+        <div class="search-bar-wrapper">
+            <div class="search-bar-container">
+                <input type="text" id="searchBar" placeholder="Search name..." autocomplete="off">
+                <button class="btn-s"><i class="fas fa-search"></i></button>
+                <div id="searchResults" class="results-container"></div>
+            </div>
+        </div>
+    </section>
+
+    <section class="icons-container">
+        <div class="icons">
+            <img src="/static/images/icon-1.svg" alt="">
+            <div class="info">
+                <h3>Documents</h3>
+                <span>Helpful</span>
+            </div>
+        </div>
+
+        <div class="icons">
+            <img src="/static/images/icon-2.svg" alt="">
+            <div class="info">
+                <h3>Happy Customer</h3>
+                <span>Updated Notes</span>
+            </div>
+        </div>
+
+        <div class="icons">
+            <img src="/static/images/icon-3.svg" alt="">
+            <div class="info">
+                <h3>All Subjects</h3>
+                <span>Information</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="home-img" id="home-img">
+    <div class="content">
+        <h2>Find Your Notes Here</h2>
+        <p>Lorem ipsum, dolor sit amet consectetur adipisicing elit. Minus, numquam aspernatur.Lorem ipsum, dolor sit amet consectetur adipisicing elit. Minus, numquam aspernatur.Lorem ipsum, dolor sit amet consectetur adipisicing elit. Minus, numquam aspernatur.</p>
+    </div>
+
+    <div class="image-container">
+        <img src="{{ url_for('static', filename='images/study-1.jpeg') }}" alt="Image">
+    </div>
+    </section>
+
+
+    <div id="logoutModal" class="modal">
+        <div class="modal-content">
+            <h2>Confirm Logout</h2>
+            <p>Are you sure you want to logout?</p>
+            <div class="modal-buttons">
+                <button class="modal-btn btn-cancel" onclick="closeLogoutModal()">No, cancel</button>
+                <button class="modal-btn btn-confirm" onclick="confirmLogout()">Yes, logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <!-- <div id="loginModal">
+        <div class="login-modal-content">
+            <span class="login-close" onclick="closeLoginModal()">&times;</span>
+            <div class="login-title">Login</div>
+            <form class="login-form" id="loginForm">
+                <div class="login-field">
+                    <input type="text" id="loginEmail" required>
+                    <label>Email Address</label>
+                </div>
+                <div class="login-field">
+                    <input type="password" id="loginPassword" required>
+                    <label>Password</label>
+                </div>
+                <button type="submit" class="login-submit">Login</button>
+                <div class="login-signup-link">
+                    Don't have an account? <a href="{{ url_for('register') }}">Register</a>
+                </div>
+            </form>
+        </div>
+    </div> -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div class="wrapper">
+                <div class="title">Login</div>
+
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <script>alert("{{ messages[0] }}");</script>
+                    {% endif %}
+                {% endwith %}
+
+                <form id="loginForm" action="{{ url_for('login') }}" method="POST">
+                    <div class="field">
+                        <input type="text" name="email" required>
+                        <label>Email Address</label>
+                    </div>
+                    <div class="field">
+                        <input type="password" name="password" required>
+                        <label>Password</label>
+                    </div>
+                    <div class="field">
+                        <input type="submit" value="Login">
+                    </div>
+                    <div class="signup-link">
+                        Don't have an account? <a href="{{ url_for('register') }}">Register</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- New Notes Section -->
+    <section class="notes-section">
+        <div class="notes-container">
+            <h2 class="section-title">Latest Study Materials</h2>
+            
+            {% if notes %}
+                <div class="notes-grid">
+                    {% for note in notes %}
+                        <div class="note-card">
+                            <div class="p-6">
+                                <div class="flex items-center justify-between mb-4">
+                                    <i class="fas fa-file-code text-2xl {% if note.type == 'frontend' %}text-blue-500{% else %}text-green-500{% endif %}"></i>
+                                    <span class="text-sm font-medium px-3 py-1 rounded-full {% if note.type == 'frontend' %}bg-blue-100 text-blue-800{% else %}bg-green-100 text-green-800{% endif %}">
+                                        {{ note.type|title }}
+                                    </span>
+                                </div>
+                                
+                                <div class="note-title">
+                                    {{ note.file_path }}
+                                </div>
+                                
+                                <div class="note-author">
+                                    <i class="fas fa-user"></i> Uploaded by: {{ note.username }}
+                                </div>
+                                
+                                {% if note.tags %}
+                                    <div class="tags">
+                                        {% for tag in note.tags.split(',') %}
+                                            {% set clean_tag = tag.strip() %}
+                                            <a href="{{ url_for('notes_by_tag', tag=clean_tag.lstrip('#')) }}" 
+                                               class="tag">
+                                                <i class="fas fa-tag"></i> {{ clean_tag }}
+                                            </a>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                                
+                                <div class="note-actions">
+                                    <a href="javascript:void(0)" 
+                                       onclick="viewNote('{{ note.file_path }}')"
+                                       class="action-btn view-btn">
+                                        <i class="fas fa-eye"></i> View
+                                    </a>
+                                    <a href="javascript:void(0)"
+                                       onclick="downloadNote('{{ note.file_path }}')"
+                                       class="action-btn download-btn">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="no-notes">
+                    <i class="fas fa-folder-open"></i>
+                    <p>No study materials available yet. Be the first to upload!</p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- contact us starts -->
+    <section class="contact" id="contact">
+        <h1 class="heading"><span>Didn't Find What You're Looking For?</span></h1>
+        <h3 class="headings"><span>Leave a message and request notes from the admin.</span></h3>
+        
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-message">
+                    {{ messages[0] }}
+                </div>
+            {% endif %}
+        {% endwith %}
+        
+        <div class="row">
+            <form action="{{ url_for('leave_message') }}" method="POST">
+                <input type="text" name="name" placeholder="Your Name" class="box" required>
+                <input type="email" name="email" placeholder="Your Email" class="box" required>
+                <input type="text" name="subject" placeholder="Subject" class="box" required>
+                <textarea name="message" placeholder="Describe the notes you need..." class="box" required></textarea>
+                <button type="submit" class="btn">Submit Request</button>
+            </form>
+
+            <div class="image">
+                <img src="/static/photo6.jpg" alt="">
+            </div>
+        </div>
+    </section>
+
+    <!-- review section starts -->
+    <section class="review" id="review">
+        <h1 class="heading">User's Review</h1>
+        <div class="box-container">
+            <div class="box">
+                <div class="stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Impedit perspiciatis rerum magni nam provident deserunt sunt totam, consequuntur non! Eos rerum amet ab aliquam delectus ipsa, voluptas eligendi, eum doloribus illo quam quae ad consequatur.
+                </p>
+                <div class="user">
+                    <img src="/static/images/user1.jpeg" alt="">
+                    <div class="user-info">
+                        <h3>John Deo</h3>
+                        <span>Danish</span>
+                    </div>
+                </div>
+                <span class="fas fa-quote-right"></span>
+            </div>
+
+            <div class="box">
+                <div class="stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Impedit perspiciatis rerum magni nam provident deserunt sunt totam, consequuntur non! Eos rerum amet ab aliquam delectus ipsa, voluptas eligendi, eum doloribus illo quam quae ad consequatur.
+                </p>
+                <div class="user">
+                    <img src="/static/images/user2.jpeg" alt="">
+                    <div class="user-info">
+                        <h3>Lily</h3>
+                        <span>Happy User</span>
+                    </div>
+                </div>
+                <span class="fas fa-quote-right"></span>
+            </div>
+
+            <div class="box">
+                <div class="stars">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                </div>
+                <p>Lorem ipsum dolor sit amet consectetur adipisicing elit. Impedit perspiciatis rerum magni nam provident deserunt sunt totam, consequuntur non! Eos rerum amet ab aliquam delectus ipsa, voluptas eligendi, eum doloribus illo quam quae ad consequatur.
+                </p>
+                <div class="user">
+                    <img src="/static/images/user3.jpeg" alt="">
+                    <div class="user-info">
+                        <h3>Raji</h3>
+                        <span>Happy User</span>
+                    </div>
+                </div>
+                <span class="fas fa-quote-right"></span>
+            </div>
+        </div>
+    </section>
+    <!-- Review Section -->
+    <!-- <section id="review-section">
+        <button id="submit-review-btn" class="btn">Leave Review</button>
+        <div id="review-form-container" style="display: none;">
+            <form id="review-form">
+                <label>Your Rating:</label>
+                <div class="star-rating">
+                    <span class="star" data-value="1"></span>
+                    <span class="star" data-value="2"></span>
+                    <span class="star" data-value="3"></span>
+                    <span class="star" data-value="4"></span>
+                    <span class="star" data-value="5"></span>
+                </div>
+                <input type="hidden" id="rating" name="rating">
+
+                <label for="review-text">Write a Review (optional):</label>
+                <textarea id="review-text" name="review_text"></textarea>
+
+                <button type="submit" class="btn">Submit</button>
+            </form>
+        </div>
+    </section> -->
+
+    <footer>
+        <div class="footer-content">
+            <h3>Study Material Hub</h3>
+            <p>Your gateway to knowledge and success.</p>
+            <ul class="socials">
+                <li><a href="#"><i class="fab fa-facebook"></i></a></li>
+                <li><a href="#"><i class="fab fa-twitter"></i></a></li>
+                <li><a href="#"><i class="fab fa-instagram"></i></a></li>
+                <li><a href="#"><i class="fab fa-linkedin"></i></a></li>
+            </ul>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Study Material Hub | Designed with <span>&hearts;</span> for learners</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const searchBar = document.getElementById("searchBar");
+            const searchResults = document.getElementById("searchResults");
+            const searchButton = document.querySelector(".btn-s");
+            let searchTimeout;
+        
+            function performSearch(query) {
+                if (query.length === 0) {
+                    searchResults.innerHTML = "";
+                    searchResults.style.display = "none";
+                    return;
+                }
+
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    fetch(`/search?q=${encodeURIComponent(query)}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            searchResults.innerHTML = "";
+                            searchResults.style.display = "block";
+                            
+                            if (data.length === 0) {
+                                searchResults.innerHTML = "<div class='search-item'>No results found</div>";
+                            } else {
+                                data.forEach(filename => {
+                                    const resultItem = document.createElement("div");
+                                    resultItem.classList.add("search-item");
+                                    resultItem.textContent = filename;
+                                    
+                                    resultItem.addEventListener('click', () => {
+                                        viewNote(filename);
+                                    });
+
+                                    searchResults.appendChild(resultItem);
+                                });
+                            }
+                        })
+                        .catch(error => {
+                            console.error("Search error:", error);
+                            searchResults.innerHTML = "<div class='search-item'>Error loading results</div>";
+                        });
+                }, 300);
+            }
+        
+            searchBar.addEventListener("input", function () {
+                performSearch(this.value.trim());
+            });
+        
+            searchBar.addEventListener("keypress", function (event) {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    const query = searchBar.value.trim();
+                    if (query.length > 0) {
+                        window.location.href = `/search_results?q=${encodeURIComponent(query)}`;
+                    }
+                }
+            });
+
+            searchButton.addEventListener("click", function () {
+                const query = searchBar.value.trim();
+                if (query.length > 0) {
+                    window.location.href = `/search_results?q=${encodeURIComponent(query)}`;
+                }
+            });
+
+            document.addEventListener("click", function(e) {
+                if (!searchBar.contains(e.target) && !searchResults.contains(e.target)) {
+                    searchResults.style.display = "none";
+                }
+            });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("loginForm");
+
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const email = document.getElementById("loginEmail").value;
+                const password = document.getElementById("loginPassword").value;
+
+                fetch("/ajax_login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        console.log("Login success, redirecting...");
+                        window.location.href = "/profile";
+                    } else {
+                        alert(result.message || "Login failed. Try again.");
+                    }
+                })
+                .catch(error => {
+                    console.error("Fetch error:", error);
+                    alert("Login request failed.");
+                });
+            });
+        });
+
+        });
+
+        function showLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'flex';
+        }
+
+        function closeLogoutModal() {
+            document.getElementById('logoutModal').style.display = 'none';
+        }
+
+        function confirmLogout() {
+            window.location.href = "{{ url_for('logout') }}";
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const logoutLinks = document.querySelectorAll('a[href="{{ url_for("logout") }}"]');
+            logoutLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    showLogoutModal();
+                });
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            // Add this block to close modal
+            const closeBtn = document.querySelector("#loginModal .close");
+            if (closeBtn) {
+                closeBtn.addEventListener("click", function () {
+                    document.getElementById("loginModal").style.display = "none";
+                });
+            }
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const reviewBtn = document.getElementById("submit-review-btn");
+            const reviewFormContainer = document.getElementById("review-form-container");
+            const stars = document.querySelectorAll(".star");
+            const ratingInput = document.getElementById("rating");
+
+            let selectedRating = 0;
+
+            reviewBtn.addEventListener("click", function () {
+                fetch("/is_logged_in")
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.logged_in) {
+                            reviewFormContainer.style.display = "block"; // Show the review form
+                        } else {
+                            showLoginModal("You need to login first to write a review.");
+                        }
+                    })
+                    .catch(error => console.error("Error checking login status:", error));
+            });
+
+            // Handle star selection
+            stars.forEach((star, index) => {
+                star.addEventListener("mousemove", function (event) {
+                    let rect = star.getBoundingClientRect();
+                    let width = rect.width;
+                    let offsetX = event.clientX - rect.left;
+
+                    let value = index + 1;
+                    if (offsetX < width / 2) {
+                        value -= 0.5;
+                        star.classList.add("half");
+                        star.classList.remove("full");
+                    } else {
+                        star.classList.add("full");
+                        star.classList.remove("half");
+                    }
+
+                    highlightStars(value);
+                });
+
+                star.addEventListener("click", function (event) {
+                    let rect = star.getBoundingClientRect();
+                    let width = rect.width;
+                    let offsetX = event.clientX - rect.left;
+
+                    selectedRating = index + 1;
+                    if (offsetX < width / 2) {
+                        selectedRating -= 0.5;
+                    }
+
+                    ratingInput.value = selectedRating;
+                });
+            });
+
+            function highlightStars(value) {
+                stars.forEach((s, i) => {
+                    if (i + 1 <= value) {
+                        s.classList.add("full");
+                        s.classList.remove("half");
+                    } else if (i + 0.5 === value) {
+                        s.classList.add("half");
+                        s.classList.remove("full");
+                    } else {
+                        s.classList.remove("full", "half");
+                    }
+                });
+            }
+
+            document.getElementById("review-form").addEventListener("submit", function (event) {
+                event.preventDefault();
+                
+                if (!selectedRating) {
+                    alert("Please select a rating.");
+                    return;
+                }
+
+                const reviewText = document.getElementById("review-text").value;
+
+                fetch("/submit_review", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ rating: selectedRating, review_text: reviewText }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    if (data.success) {
+                        window.location.reload(); // Reload page to show updated reviews
+                    }
+                })
+                .catch(error => console.error("Error submitting review:", error));
+            });
+
+            // Login form submission
+            document.getElementById("loginForm").addEventListener("submit", function (e) {
+                e.preventDefault(); // THIS is critical to prevent default form submission
+
+                const email = document.getElementById("loginEmail").value;
+                const password = document.getElementById("loginPassword").value;
+
+                fetch("/ajax_login", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    body: `email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        window.location.href = "/profile";  // redirect to profile on success
+                    } else {
+                        alert(result.message || "Login failed");
+                    }
+                })
+                .catch(error => {
+                    console.error("Login error:", error);
+                    alert("Login error. Please try again.");
+                });
+            });
+        });
+
+        // Function to show login modal
+        function showLoginModal(message = "You need to login to view notes") {
+            const modal = document.getElementById("loginModal");
+            modal.style.display = "flex";
+            
+            // If a message was provided, show it
+            if (message) {
+                // Check if message element exists, if not create it
+                let messageEl = document.querySelector(".login-message");
+                if (!messageEl) {
+                    messageEl = document.createElement("div");
+                    messageEl.className = "login-message";
+                    messageEl.style.textAlign = "center";
+                    messageEl.style.color = "#e74c3c";
+                    messageEl.style.marginBottom = "10px";
+                    
+                    const form = document.querySelector(".login-form");
+                    form.insertBefore(messageEl, form.firstChild);
+                }
+                messageEl.textContent = message;
+            }
+        }
+
+        // Function to close login modal
+        function closeLoginModal() {
+            document.getElementById("loginModal").style.display = "none";
+        }
+
+        // Function to handle note viewing with login check
+        function viewNote(filename) {
+            fetch('/is_logged_in')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        window.location.href = `/view_note/${encodeURIComponent(filename)}`;
+                    } else {
+                        showLoginModal();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showLoginModal("You need to login first to view notes");
+                });
+        }
+
+        // Function to handle note downloading with login check
+        function downloadNote(filename) {
+            fetch('/is_logged_in')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.logged_in) {
+                        window.location.href = `/download_file/${encodeURIComponent(filename)}`;
+                    } else {
+                        showLoginModal("You need to login to download notes");
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred. Please try again.');
+                });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background-color: #f4f4f4;
+}
+
+.container {
+    max-width: 1200px;
+    width: 90vw;  /* 90% of viewport width */
+    max-width: none;  /* remove max-width limit */
+    margin: 0 auto;
+    background: white;
+    padding: 20px;
+    padding-top: 120px; 
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.note-header {
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.note-header h1, /* if your title is h1 */
+.note-header h2, /* or h2 */
+.note-header h3 { /* or h3 */
+    font-size: 2.5rem; /* increase size as needed */
+    font-weight: bold;
+}
+
+.note-metadata {
+    margin: 15px 0;
+    color: #666;
+    font-size: 0.9em;
+}
+
+.tags-container {
+    margin: 15px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag {
+    background: #f0f0f0;
+    border-radius: 15px;
+    font-size: 1.2rem; /* bigger font size for hashtags */
+    padding: 8px 16px;
+    color: #666;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.tag i {
+    margin-right: 5px;
+}
+
+.tag:hover {
+    background: #e0e0e0;
+    transform: translateY(-1px);
+}
+
+.note-content {
+    margin-top: 20px;
+}
+
+.actions {
+    margin: 20px 0;
+    display: flex;
+    gap: 10px;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 20px;
+    background-color: #4a90e2;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9em;
+    transition: background-color 0.2s ease;
+}
+
+.btn i {
+    margin-right: 8px;
+}
+
+.btn:hover {
+    background-color: #357abd;
+}
+
+.btn.download {
+    background-color: #28a745;
+}
+
+.btn.download:hover {
+    background-color: #218838;
+}
+
+.btn.back {
+    background-color: #6c757d;
+}
+
+.btn.back:hover {
+    background-color: #5a6268;
+}
+
+pre {
+    background-color: #f8f8f8;
+    padding: 15px;
+    border-radius: 5px;
+    overflow-x: auto;
+    margin: 20px 0;
+}
+
+embed {
+    width: 100%;
+    height: 800px;
+    border: none;
+    margin: 20px 0;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 5px;
+    margin: 20px 0;
+}
+
+.no-preview {
+    text-align: center;
+    padding: 40px;
+    background: #f8f8f8;
+    border-radius: 5px;
+    color: #666;
+    margin: 20px 0;
+}
+
+.no-preview i {
+    font-size: 48px;
+    color: #999;
+    margin-bottom: 15px;
+}
+
+.rating-container {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.rating-container h3 {
+    margin: 0 0 10px 0;
+    font-size: 1.1em;
+    color: #333;
+}
+
+.stars {
+    display: flex;
+    gap: 5px;
+    font-size: 24px;
+    color: #ffd700;
+    cursor: pointer;
+}
+
+.stars i {
+    transition: all 0.2s ease;
+}
+
+.stars i:hover {
+    transform: scale(1.2);
+}
+
+.stars i.fas {
+    color: #ffd700;
+}
+
+.stars i.far {
+    color: #ccc;
+}
+
+.rating-stats {
+    margin-top: 10px;
+    font-size: 0.9em;
+    color: #666;
+}
+
+.avg-rating {
+    font-weight: bold;
+    color: #333;
+}
+
+.report-btn {
+    background-color: #dc3545;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.report-btn:hover {
+    background-color: #c82333;
+}
+
+.report-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.4);
+}
+
+.report-modal-content {
+    background-color: #fefefe;
+    margin: 15% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 500px;
+    border-radius: 8px;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 15% auto;
+    padding: 20px;
+    border: 1px solid #888;
+    width: 80%;
+    max-width: 500px;
+    border-radius: 8px;
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: black;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+.required {
+    color: #e53e3e;
+    margin-left: 2px;
+}
+
+.optional {
+    color: #718096;
+    font-size: 0.875rem;
+    margin-left: 2px;
+}

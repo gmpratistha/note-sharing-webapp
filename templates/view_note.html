@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Note</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/view_note.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    {% include 'header.html' %}
+    <div class="container">
+        <div class="note-header">
+            <h1>
+                <i class="fas fa-file-alt"></i>
+                {{ filename }}
+            </h1>
+            
+            <div class="note-metadata">
+                {% if note.username %}
+                    <p>
+                        <i class="fas fa-user"></i>
+                        Uploaded by: {{ note.username }}
+                    </p>
+                {% endif %}
+            </div>
+
+            {% if note.tags %}
+                <div class="tags-container">
+                    {% for tag in note.tags.split(',') %}
+                        {% set clean_tag = tag.strip() %}
+                        <a href="{{ url_for('notes_by_tag', tag=clean_tag.lstrip('#')) }}" 
+                           class="tag">
+                            <i class="fas fa-tag"></i>
+                            {{ clean_tag }}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="rating-container">
+                <h3>Rate this note:</h3>
+                <div class="stars">
+                    <i class="far fa-star" data-rating="1"></i>
+                    <i class="far fa-star" data-rating="2"></i>
+                    <i class="far fa-star" data-rating="3"></i>
+                    <i class="far fa-star" data-rating="4"></i>
+                    <i class="far fa-star" data-rating="5"></i>
+                </div>
+                <div class="rating-stats">
+                    <span class="avg-rating">0.0</span>
+                    <span class="total-ratings">(0 ratings)</span>
+                </div>
+            </div>  
+            <!-- Add Report Button -->
+            <button onclick="reportNote({{ note.id }})" class="btn report-btn">
+                <i class="fas fa-flag"></i>
+                Report
+            </button>                    
+        </div>
+
+        <div class="actions">
+            <!-- <a href="{{ url_for('home') }}" class="btn back">
+                <i class="fas fa-arrow-left"></i>
+                Back to Home
+            </a> -->
+            <button onclick="handleDownload('{{ filename }}')" class="btn download">
+                <i class="fas fa-download"></i>
+                Download
+            </button>
+        </div>
+
+        <div class="note-content">
+            {% if filename.endswith(('.txt', '.md')) %}
+                <pre>{{ content }}</pre>
+            {% elif filename.endswith(('.jpg', '.jpeg', '.png', '.gif')) %}
+                <img src="{{ url_for('static', filename='uploads/' + filename) }}" alt="Image preview">
+            {% elif filename.endswith('.pdf') %}
+                <embed src="{{ url_for('static', filename='uploads/' + filename) }}" type="application/pdf">
+            {% else %}
+                <div class="no-preview">
+                    <i class="fas fa-file"></i>
+                    <p>Preview not available for this file type. Please download to view.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Report Note</h2>
+            <form id="reportForm" onsubmit="submitReport(event)">
+                <input type="hidden" id="noteId" name="noteId">
+                <div class="form-group">
+                    <label>Report Type: <span class="required">*</span></label>
+                    <select name="report_type" required>
+                        <option value="">Select a reason...</option>
+                        <option value="inappropriate">Inappropriate Content</option>
+                        <option value="plagiarism">Plagiarism</option>
+                        <option value="incorrect">Incorrect Information</option>
+                        <option value="quality">Poor Quality</option>
+                        <option value="spam">Spam or Advertisement</option>
+                        <option value="broken">Broken or Corrupt File</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Additional Details: <span class="optional">(optional)</span></label>
+                    <textarea name="description" rows="4" placeholder="Please provide any additional details about your report..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Report</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const stars = document.querySelectorAll('.stars i');
+            const noteId = {{ note.id }}; // Note ID is now properly passed from Flask
+
+            // Load initial rating
+            loadRating();
+
+            stars.forEach(star => {
+                star.addEventListener('click', () => {
+                    const rating = parseInt(star.dataset.rating);
+                    submitRating(rating);
+                });
+
+                star.addEventListener('mouseover', () => {
+                    const rating = parseInt(star.dataset.rating);
+                    updateStarsDisplay(rating, true);
+                });
+
+                star.addEventListener('mouseout', () => {
+                    loadRating(); // Reset to actual rating
+                });
+            });
+
+            function updateStarsDisplay(rating, hover = false) {
+                stars.forEach(star => {
+                    const starRating = parseInt(star.dataset.rating);
+                    if (starRating <= rating) {
+                        star.classList.remove('far');
+                        star.classList.add('fas');
+                    } else {
+                        star.classList.remove('fas');
+                        star.classList.add('far');
+                    }
+                });
+            }
+
+            function loadRating() {
+                fetch(`/get_note_rating/${noteId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        updateStarsDisplay(data.user_rating);
+                        document.querySelector('.avg-rating').textContent = data.avg_rating.toFixed(1);
+                        document.querySelector('.total-ratings').textContent =
+                            `(${data.total_ratings} rating${data.total_ratings !== 1 ? 's' : ''})`;
+                    })
+                    .catch(error => console.error('Error loading rating:', error));
+            }
+
+            function submitRating(rating) {
+                fetch('/rate_note', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        note_id: noteId,
+                        rating: rating
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        updateStarsDisplay(rating);
+                        document.querySelector('.avg-rating').textContent = data.avg_rating.toFixed(1);
+                        document.querySelector('.total-ratings').textContent =
+                            `(${data.total_ratings} rating${data.total_ratings !== 1 ? 's' : ''})`;
+                    }
+                })
+                .catch(error => console.error('Error submitting rating:', error));
+            }
+        });
+
+        function handleDownload(filename) {
+            fetch(`/download/${filename}`)
+                .then(response => {
+                    if (response.status === 401) {
+                        alert('Please login to download files');
+                        window.location.href = '/login';
+                        return;
+                    }
+                    if (!response.ok) {
+                        throw new Error('Download failed');
+                    }
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    a.remove();
+                })
+                .catch(error => {
+                    alert('Error downloading file');
+                    console.error('Download error:', error);
+                });
+        }
+
+        function reportNote(noteId) {
+                if (!noteId) {
+                    console.error('Note ID is required');
+                    alert('Error: Could not identify the note to report');
+                    return;
+                }
+
+                const modal = document.getElementById('reportModal');
+                const form = document.getElementById('reportForm');
+                const closeBtn = modal.querySelector('.close');
+                const noteIdInput = document.getElementById('noteId');
+                
+                // Set the note ID in the hidden input
+                noteIdInput.value = noteId;
+                
+                // Show the modal
+                modal.style.display = "block";
+                
+                // Close button functionality
+                closeBtn.onclick = function() {
+                    modal.style.display = "none";
+                    form.reset();
+                }
+                
+                // Click outside modal to close
+                window.onclick = function(event) {
+                    if (event.target == modal) {
+                        modal.style.display = "none";
+                        form.reset();
+                    }
+                }
+            }
+
+            // Updated submit report function
+        function submitReport(event) {
+            event.preventDefault();
+                
+            const form = event.target;
+            const noteId = form.noteId.value;
+            const reportType = form.report_type.value;
+            const description = form.description.value;
+
+            if (!noteId || !reportType) {
+                alert('Please fill in all required fields');
+                return;
+            }
+
+            const data = {
+                note_id: parseInt(noteId),
+                report_type: reportType,
+                description: description
+            };
+
+            fetch('/report_note', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    alert('Thank you for your report. Our admins will review it.');
+                    document.getElementById('reportModal').style.display = "none";
+                    form.reset();
+                } else {
+                    alert(data.message || 'Failed to submit report');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred while submitting the report. Please try again later.');
+            });
+        }
+
+</script>
+</body>
+</html>

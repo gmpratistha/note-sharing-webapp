@@ -1,0 +1,119 @@
+@import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* body {
+  background-color: #f8f9fa;
+  color: #333;
+  display: grid;
+  place-items: center;
+} */
+
+.wrapper {
+  width: 100%;
+  max-width: 500px;
+  margin: 100px auto;
+  background: #fff;
+  padding: 50px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.wrapper .title {
+  font-size: 38px;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 35px;
+  color: #4158d0;
+}
+
+.wrapper form .field {
+  position: relative;
+  margin-bottom: 30px;
+}
+
+.wrapper form .field input {
+  width: 100%;
+  padding: 18px 20px;
+  font-size: 18px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  transition: border 0.3s;
+}
+
+.wrapper form .field input:focus {
+  border-color: #4158d0;
+  outline: none;
+}
+
+.wrapper form .field label {
+  position: absolute;
+  top: 50%;
+  left: 18px;
+  transform: translateY(-50%);
+  background-color: #fff;
+  padding: 0 6px;
+  color: #aaa;
+  font-size: 17px;
+  transition: 0.3s;
+  pointer-events: none;
+}
+
+.wrapper form .field input:focus ~ label,
+.wrapper form .field input:valid ~ label {
+  top: -10px;
+  font-size: 14px;
+  color: #4158d0;
+}
+
+form .field input[type="submit"] {
+  background: linear-gradient(135deg, #4158d0, #c850c0);
+  color: #fff;
+  border: none;
+  font-size: 20px;
+  font-weight: 500;
+  padding: 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+form .field input[type="submit"]:hover {
+  opacity: 0.95;
+}
+
+form .signup-link {
+  text-align: center;
+  margin-top: 25px;
+  font-size: 17px;
+}
+
+form .signup-link a {
+  color: #4158d0;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+form .signup-link a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 600px) {
+  .wrapper {
+    margin: 50px 20px;
+    padding: 35px 25px;
+  }
+
+  .wrapper .title {
+    font-size: 32px;
+  }
+
+  form .signup-link {
+    font-size: 15px;
+  }
+}
